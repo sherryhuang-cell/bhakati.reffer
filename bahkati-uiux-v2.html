@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAHKATI APP — 企劃4 UI/UX 示意圖 v1.1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Noto Sans', Arial, sans-serif; background: #1a1a2e; color: #333; min-height: 100vh; }
+
+  /* ── Layout ── */
+  .page-header {
+    background: linear-gradient(135deg, #c8860a, #e07820);
+    color: white; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .page-header h1 { font-size: 20px; font-weight: 700; }
+  .page-header p { font-size: 13px; opacity: 0.85; margin-top: 3px; }
+  .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+
+  .screen-nav {
+    background: #16213e; padding: 12px 20px; display: flex; gap: 8px; overflow-x: auto;
+    scrollbar-width: none; border-bottom: 1px solid #0f3460;
+  }
+  .screen-nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: #0f3460; color: #aaa; border: none; padding: 8px 16px; border-radius: 20px;
+    font-size: 12px; cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .nav-btn.active { background: #e07820; color: white; }
+  .nav-btn:hover:not(.active) { background: #1a4080; color: #ddd; }
+
+  .workspace {
+    display: flex; gap: 24px; padding: 24px; justify-content: center; flex-wrap: wrap;
+    max-width: 1400px; margin: 0 auto;
+  }
+
+  /* ── Phone frame ── */
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .phone-label { color: #aaa; font-size: 12px; text-align: center; max-width: 260px; line-height: 1.5; }
+  .phone-label strong { color: #e07820; display: block; margin-bottom: 4px; font-size: 13px; }
+
+  .phone {
+    width: 280px; background: #1a1a1a; border-radius: 36px; padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 0 0 1px #333;
+    position: relative; flex-shrink: 0;
+  }
+  .phone-notch {
+    width: 80px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px;
+    margin: 0 auto 8px; position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .phone-notch::before { content: ''; width: 40px; height: 4px; background: #333; border-radius: 2px; }
+  .phone-screen {
+    background: #f5f0eb; border-radius: 26px; overflow: hidden; min-height: 520px;
+    position: relative;
+  }
+
+  /* ── App UI Components ── */
+  .app-bar {
+    background: linear-gradient(135deg, #8B1A1A, #c8860a);
+    padding: 14px 16px 10px; color: white;
+  }
+  .app-bar-title { font-size: 15px; font-weight: 700; }
+  .app-bar-sub { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+
+  .screen-content { padding: 12px; overflow-y: auto; }
+
+  /* Alarm Cards */
+  .alarm-card {
+    background: white; border-radius: 14px; padding: 14px;
+    margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border: 1.5px solid #f0e8d8; position: relative; overflow: hidden;
+  }
+  .alarm-card.locked {
+    background: #f0f0f0; border-color: #ddd; opacity: 0.75;
+  }
+  .alarm-card.unlocking {
+    background: linear-gradient(135deg, #fff8ed, #ffffff);
+    border-color: #e07820;
+    box-shadow: 0 0 0 3px rgba(224,120,32,0.15), 0 4px 16px rgba(224,120,32,0.2);
+    animation: glow-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(224,120,32,0.15), 0 4px 16px rgba(224,120,32,0.2); }
+    50% { box-shadow: 0 0 0 6px rgba(224,120,32,0.25), 0 8px 24px rgba(224,120,32,0.35); }
+  }
+
+  .alarm-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .alarm-card-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+  .alarm-icon { font-size: 20px; width: 36px; height: 36px; background: #fff8ed; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .alarm-icon.locked-icon { background: #eee; }
+  .alarm-name { font-size: 13px; font-weight: 700; color: #333; }
+  .alarm-desc { font-size: 11px; color: #888; margin-top: 1px; }
+  .alarm-time { font-size: 18px; font-weight: 700; color: #c8860a; margin-top: 4px; }
+  .alarm-time.locked-text { color: #aaa; font-size: 14px; }
+
+  /* Toggle */
+  .toggle { width: 42px; height: 24px; background: #4CAF50; border-radius: 12px; position: relative; cursor: pointer; flex-shrink: 0; }
+  .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; right: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+  .toggle.off { background: #ccc; }
+  .toggle.off::after { right: auto; left: 3px; }
+  .toggle.locked-toggle { background: #ddd; }
+  .toggle.locked-toggle::after { left: 3px; }
+
+  /* Lock badge */
+  .lock-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: #888; color: white; border-radius: 10px;
+    padding: 2px 8px; font-size: 10px; display: flex; align-items: center; gap: 3px;
+  }
+  .unlock-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: linear-gradient(135deg, #e07820, #c8860a); color: white; border-radius: 10px;
+    padding: 2px 8px; font-size: 10px;
+  }
+  .lv-badge {
+    background: #fff0e0; color: #c8860a; border-radius: 8px;
+    padding: 2px 7px; font-size: 10px; font-weight: 700; margin-left: 6px;
+  }
+  .lv-badge.locked-badge { background: #eee; color: #999; }
+
+  /* Warning toast */
+  .warn-toast {
+    background: #fff3e0; border: 1px solid #ffcc80; border-radius: 10px;
+    padding: 8px 10px; font-size: 11px; color: #e65100;
+    display: flex; align-items: center; gap: 6px; margin-top: 6px;
+  }
+
+  /* Bottom sheet */
+  .bottom-sheet {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: white; border-radius: 20px 20px 0 0;
+    padding: 16px; box-shadow: 0 -8px 32px rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+  .bs-handle { width: 36px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 14px; }
+  .bs-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 4px; }
+  .bs-sub { font-size: 12px; color: #888; margin-bottom: 14px; }
+  .progress-bar-wrap { background: #f0f0f0; border-radius: 6px; height: 8px; margin-bottom: 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #e07820, #c8860a); }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 14px; }
+  .bs-btn {
+    background: linear-gradient(135deg, #e07820, #c8860a); color: white;
+    border: none; width: 100%; padding: 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 9; border-radius: 26px; }
+
+  /* Calendar */
+  .cal-header { background: linear-gradient(135deg, #8B1A1A, #c8860a); padding: 12px 14px; color: white; }
+  .cal-month { font-size: 15px; font-weight: 700; }
+  .cal-streak { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+  .cal-days-header { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff8ed; }
+  .cal-day-name { text-align: center; font-size: 10px; font-weight: 700; color: #c8860a; padding: 6px 0; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 8px; gap: 4px; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 11px; cursor: pointer;
+    position: relative;
+  }
+  .cal-cell .date-num { font-size: 11px; font-weight: 600; }
+  .cal-cell .status-dot { font-size: 12px; line-height: 1; }
+  .cal-cell.done { background: #fff3e0; }
+  .cal-cell.partial { background: #fafafa; }
+  .cal-cell.empty-day { background: #f8f0f0; }
+  .cal-cell.festival { background: linear-gradient(135deg, #fff8dc, #ffd700); border: 1.5px solid #ffd700; }
+  .cal-cell.today { border: 2px solid #e07820; background: #fff8ed; }
+  .cal-detail {
+    margin: 8px 12px; background: white; border-radius: 12px; padding: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #f0e8d8;
+  }
+  .cal-detail-title { font-size: 12px; font-weight: 700; color: #c8860a; margin-bottom: 8px; }
+  .cal-detail-row { display: flex; justify-content: space-between; font-size: 11px; color: #555; padding: 3px 0; border-bottom: 1px solid #f5f5f5; }
+  .energy-badge { background: #fff3e0; color: #c8860a; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 700; }
+
+  /* Notification card */
+  .notif-card {
+    background: white; border-radius: 16px; margin: 8px 12px;
+    padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-left: 4px solid #e07820; position: relative;
+  }
+  .notif-card.rahu { border-left-color: #e53935; }
+  .notif-card.sandhya { border-left-color: #7b1fa2; }
+  .notif-card.festival { border-left-color: #ffd600; }
+  .notif-time { font-size: 10px; color: #aaa; margin-bottom: 4px; }
+  .notif-title { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 4px; }
+  .notif-body { font-size: 11px; color: #666; line-height: 1.5; }
+  .notif-cta { margin-top: 8px; display: flex; gap: 6px; }
+  .cta-btn { background: #e07820; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+  .cta-btn.outline { background: white; color: #e07820; border: 1px solid #e07820; }
+  .notif-deity { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #fff3e0, #ffe0b2); display: flex; align-items: center; justify-content: center; font-size: 18px; float: right; margin-left: 10px; }
+
+  /* Milestone */
+  .milestone-overlay {
+    position: absolute; inset: 0; background: linear-gradient(180deg, rgba(139,26,26,0.97) 0%, rgba(200,134,10,0.97) 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 20; border-radius: 26px; padding: 24px; text-align: center;
+  }
+  .milestone-diya { font-size: 60px; margin-bottom: 8px; animation: float 2s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .milestone-stars { font-size: 24px; letter-spacing: 4px; margin-bottom: 12px; }
+  .milestone-title { font-size: 18px; font-weight: 800; color: white; margin-bottom: 6px; }
+  .milestone-sub { font-size: 12px; color: rgba(255,255,255,0.8); margin-bottom: 20px; line-height: 1.5; }
+  .milestone-new { background: rgba(255,255,255,0.2); border-radius: 10px; padding: 8px 14px; margin-bottom: 16px; }
+  .milestone-new-title { font-size: 11px; color: rgba(255,255,255,0.7); }
+  .milestone-new-content { font-size: 13px; font-weight: 700; color: #ffd700; }
+  .milestone-share { background: #25D366; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; width: 100%; margin-bottom: 8px; }
+  .milestone-close { color: rgba(255,255,255,0.6); font-size: 12px; background: none; border: none; }
+
+  /* Screens hide/show */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px; font-weight: 700; color: #c8860a; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 8px 0 4px;
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: #f0e8d8; margin: 8px 0; }
+
+  /* Spec box */
+  .spec-box {
+    background: white; border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    border: 1px solid #e8e0d0;
+  }
+  .spec-title { font-size: 13px; font-weight: 700; color: #c8860a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .spec-row { font-size: 11px; color: #555; padding: 5px 0; border-bottom: 1px solid #f5f5f5; display: flex; justify-content: space-between; }
+  .spec-row:last-child { border: none; }
+  .spec-val { color: #333; font-weight: 600; text-align: right; max-width: 55%; }
+
+  /* Bottom tab bar */
+  .tab-bar {
+    background: white; border-top: 1px solid #f0e8d8;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 0 2px;
+  }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+  .tab-icon { font-size: 18px; }
+  .tab-label { font-size: 9px; color: #aaa; }
+  .tab-item.active .tab-label { color: #c8860a; }
+  .tab-center { position: relative; top: -12px; }
+  .tab-diya-btn {
+    width: 48px; height: 48px; background: linear-gradient(135deg, #8B1A1A, #c8860a);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: 0 4px 12px rgba(200,134,10,0.4);
+  }
+
+  /* Annotation layer */
+  .annotations { width: 280px; }
+  .ann-item { background: rgba(255,255,255,0.08); border-left: 3px solid #e07820; border-radius: 0 8px 8px 0; padding: 8px 12px; margin-bottom: 8px; }
+  .ann-label { font-size: 11px; font-weight: 700; color: #e07820; margin-bottom: 3px; }
+  .ann-text { font-size: 11px; color: #ccc; line-height: 1.5; }
+
+  /* Screen grid for multi-screen view */
+  .multi-screen { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+
+  /* Responsive */
+  @media (max-width: 700px) { .workspace { padding: 12px; gap: 16px; } .annotations { width: 100%; } }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>🪔 BAHKATI APP — 企劃4 UI/UX 示意圖</h1>
+    <p>信仰鬧鐘 · 打卡日曆 · 生活提醒 · 供工程師確認</p>
+  </div>
+  <div class="badge">v1.1</div>
+</div>
+
+<div class="screen-nav">
+  <button class="nav-btn active" onclick="showScreen('s1')">① 通知設定頁</button>
+  <button class="nav-btn" onclick="showScreen('s2')">② 鎖定卡片彈窗</button>
+  <button class="nav-btn" onclick="showScreen('s3')">③ 解鎖動畫</button>
+  <button class="nav-btn" onclick="showScreen('s4')">④ 打卡日曆</button>
+  <button class="nav-btn" onclick="showScreen('s5')">⑤ 生活提醒通知</button>
+  <button class="nav-btn" onclick="showScreen('s6')">⑥ 里程碑慶祝</button>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCREEN 1 — 通知設定頁 -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="s1" class="screen active">
+<div class="workspace">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-bar">
+          <div class="app-bar-title">通知設定</div>
+          <div class="app-bar-sub">管理你的信仰提醒</div>
+        </div>
+        <div class="screen-content" style="padding: 10px;">
+          <div class="section-label">已解鎖 · 可設定</div>
+
+          <!-- Card 1: 晨禱鬧鐘 -->
+          <div class="alarm-card">
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon">🌅</div>
+                <div>
+                  <div style="display:flex;align-items:center">
+                    <div class="alarm-name">晨禱鬧鐘</div>
+                    <span class="lv-badge">Lv1</span>
+                  </div>
+                  <div class="alarm-desc">您在引導時設定的祈禱時間，可在此修改</div>
+                </div>
+              </div>
+              <div class="toggle"></div>
+            </div>
+            <div class="alarm-time">08:00</div>
+          </div>
+
+          <!-- Card 2: 今日守護神 -->
+          <div class="alarm-card">
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon">🙏</div>
+                <div>
+                  <div style="display:flex;align-items:center">
+                    <div class="alarm-name">今日守護神 + 飲食建議</div>
+                    <span class="lv-badge">Lv1</span>
+                  </div>
+                  <div class="alarm-desc">依你的煩惱主題個人化，每天不同</div>
+                </div>
+              </div>
+              <div class="toggle"></div>
+            </div>
+            <div class="warn-toast">⚠️ 關閉後可能影響修行進度</div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label" style="color:#888">🔒 解鎖後可開啟</div>
+
+          <!-- Card 3: Abhijit 鎖定 -->
+          <div class="alarm-card locked">
+            <div class="lock-badge">🔒 Lv2</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">⏰</div>
+                <div>
+                  <div class="alarm-name" style="color:#999">Abhijit 吉時提醒</div>
+                  <div class="alarm-desc">連續打卡 7 天可解鎖</div>
+                </div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+            <div class="alarm-time locked-text">11:38 推送</div>
+          </div>
+
+          <!-- Card 4: Rahu Kaal 鎖定 -->
+          <div class="alarm-card locked">
+            <div class="lock-badge">🔒 Lv3</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">⚠️</div>
+                <div>
+                  <div class="alarm-name" style="color:#999">Rahu Kaal 凶時預警</div>
+                  <div class="alarm-desc">連續打卡 21 天可解鎖</div>
+                </div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+            <div class="alarm-time locked-text">每日下午推送</div>
+          </div>
+
+          <!-- Card 5: Sandhya 鎖定 -->
+          <div class="alarm-card locked">
+            <div class="lock-badge">🔒 Lv3</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">🌆</div>
+                <div>
+                  <div class="alarm-name" style="color:#999">Sandhya 暮禱提醒</div>
+                  <div class="alarm-desc">連續打卡 21 天可解鎖</div>
+                </div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+            <div class="alarm-time locked-text">18:00 推送</div>
+          </div>
+
+          <!-- Card 6: Nakshatra 鎖定 -->
+          <div class="alarm-card locked">
+            <div class="lock-badge">🔒 Lv4</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">🌟</div>
+                <div>
+                  <div class="alarm-name" style="color:#999">Nakshatra 星宿提醒</div>
+                  <div class="alarm-desc">連續打卡 49 天可解鎖</div>
+                </div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+            <div class="alarm-time locked-text">個人化推送</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-label"><strong>畫面① — 通知設定頁</strong>多卡片鬧鐘式佈局，Lv1 預設開啟，鎖定卡片灰底不可操作</div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-item">
+      <div class="ann-label">① Lv1 卡片 — 預設開啟</div>
+      <div class="ann-text">Toggle 預設為 On。用戶若嘗試關閉，顯示警告提示「關閉後可能影響修行進度」，確認後才可關閉。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">② 晨禱鬧鐘時間來源</div>
+      <div class="ann-text">Onboarding Step 3/3 設定的時間自動帶入此卡片，用戶不需重填。說明文字固定為「您在引導時設定的祈禱時間，可在此修改」。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">③ 鎖定卡片樣式</div>
+      <div class="ann-text">灰底 + Toggle 不可操作 + 右上角 🔒 Lv 標籤。點擊整張卡片觸發底部解鎖進度浮層（見畫面②）。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">④ 今日守護神說明</div>
+      <div class="ann-text">飲食建議依用戶 Onboarding Step 2 選擇的「煩惱主題」對應守護神推送，非固定星期神明。Phase 2 加入南印度神明。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">⑤ 連續打卡計數器</div>
+      <div class="ann-text">通知解鎖天數 = 油燈升級天數，使用同一個 streak 計數器，不是兩套獨立系統。</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCREEN 2 — 鎖定卡片彈窗 -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="s2" class="screen">
+<div class="workspace">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" style="position:relative;">
+        <div class="app-bar">
+          <div class="app-bar-title">通知設定</div>
+          <div class="app-bar-sub">管理你的信仰提醒</div>
+        </div>
+        <div class="screen-content" style="padding:10px; filter: blur(1px);">
+          <div class="alarm-card locked" style="margin-bottom:8px">
+            <div class="lock-badge">🔒 Lv2</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">⏰</div>
+                <div>
+                  <div class="alarm-name" style="color:#999">Abhijit 吉時提醒</div>
+                  <div class="alarm-desc">連續打卡 7 天可解鎖</div>
+                </div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+          </div>
+          <div class="alarm-card locked" style="opacity:0.4">
+            <div class="lock-badge">🔒 Lv3</div>
+            <div class="alarm-icon locked-icon" style="margin-bottom:4px">⚠️</div>
+            <div class="alarm-name" style="color:#999">Rahu Kaal</div>
+          </div>
+        </div>
+
+        <div class="overlay"></div>
+
+        <!-- Bottom Sheet -->
+        <div class="bottom-sheet">
+          <div class="bs-handle"></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="font-size:28px">⏰</div>
+            <div>
+              <div class="bs-title">Abhijit Muhurat 吉時提醒</div>
+              <div class="bs-sub">每日 11:38，黃金時刻提醒你</div>
+            </div>
+          </div>
+          <div style="background:#fff8ed;border-radius:10px;padding:10px;margin-bottom:12px;font-size:11px;color:#555;line-height:1.5">
+            🌟 解鎖後每天 11:48–12:36 Abhijit Muhurat 到來前收到提醒，在這個黃金時刻完成祈禱，能量加成更強大。
+          </div>
+          <div style="font-size:11px;color:#888;margin-bottom:6px">解鎖進度</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:57%"></div>
+          </div>
+          <div class="progress-label">
+            <span>⏳ 你已連續打卡 4 天</span>
+            <span>還差 3 天解鎖</span>
+          </div>
+          <button class="bs-btn">繼續打卡 → 今日拜拜</button>
+          <div style="text-align:center;margin-top:8px;font-size:11px;color:#aaa;cursor:pointer">關閉</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-label"><strong>畫面② — 鎖定卡片彈窗（Bottom Sheet）</strong>點擊灰底卡片後從底部滑出，顯示功能說明 + 解鎖進度條</div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-item">
+      <div class="ann-label">Bottom Sheet 觸發</div>
+      <div class="ann-text">點擊任何灰底鎖定卡片的任意位置，觸發 Bottom Sheet 從底部滑入。背景加深色遮罩。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">進度條數據</div>
+      <div class="ann-text">顯示「目前連續天數 / 解鎖所需天數」。數據來源：同一個 streak 計數器（與油燈升級共用）。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">CTA 按鈕邏輯</div>
+      <div class="ann-text">「繼續打卡 → 今日拜拜」點擊後關閉 Bottom Sheet，跳轉至主頁的今日 Puja 入口。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">功能說明文字</div>
+      <div class="ann-text">每個鎖定卡片有獨立的說明文字，描述解鎖後能獲得什麼，強化打卡動機。</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCREEN 3 — 解鎖動畫 -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="s3" class="screen">
+<div class="workspace">
+  <div class="phone-wrap">
+    <div class="phone-label"><strong style="color:#aaa">解鎖前（灰底）</strong></div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-bar">
+          <div class="app-bar-title">通知設定</div>
+        </div>
+        <div class="screen-content" style="padding:10px;">
+          <div style="background:#fff8ed;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:#c8860a">
+            🔥 連續打卡 6 天 — 明天即可解鎖吉時提醒！
+          </div>
+          <div class="alarm-card">
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon">🌅</div>
+                <div><div class="alarm-name">晨禱鬧鐘</div><div class="alarm-desc">08:00</div></div>
+              </div>
+              <div class="toggle"></div>
+            </div>
+          </div>
+          <div class="alarm-card locked">
+            <div class="lock-badge">🔒 Lv2</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">⏰</div>
+                <div>
+                  <div class="alarm-name" style="color:#999">Abhijit 吉時提醒</div>
+                  <div class="alarm-desc">連續打卡 7 天可解鎖 — 還差 1 天！</div>
+                </div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e07820;font-size:28px;gap:8px;padding:20px 0">
+    <div>→</div>
+    <div style="font-size:11px;color:#aaa">完成第 7 天打卡</div>
+  </div>
+
+  <div class="phone-wrap">
+    <div class="phone-label"><strong style="color:#e07820">解鎖瞬間（發光動畫）</strong></div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-bar" style="background:linear-gradient(135deg,#8B1A1A,#c8860a);">
+          <div class="app-bar-title">通知設定</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#e07820,#c8860a);margin:8px;border-radius:12px;padding:10px;color:white;font-size:12px;font-weight:700;text-align:center">
+          🎉 Abhijit 吉時提醒已解鎖！
+        </div>
+        <div class="screen-content" style="padding:6px 10px;">
+          <div class="alarm-card">
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon">🌅</div>
+                <div><div class="alarm-name">晨禱鬧鐘</div><div class="alarm-desc">08:00</div></div>
+              </div>
+              <div class="toggle"></div>
+            </div>
+          </div>
+          <!-- Newly unlocked card with glow -->
+          <div class="alarm-card unlocking">
+            <div class="unlock-badge">✨ 新解鎖</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2)">⏰</div>
+                <div>
+                  <div style="display:flex;align-items:center">
+                    <div class="alarm-name">Abhijit 吉時提醒</div>
+                    <span class="lv-badge">Lv2</span>
+                  </div>
+                  <div class="alarm-desc">每日黃金時刻到來時提醒你</div>
+                </div>
+              </div>
+              <div class="toggle"></div>
+            </div>
+            <div class="alarm-time">11:38</div>
+          </div>
+          <div class="alarm-card locked">
+            <div class="lock-badge">🔒 Lv3</div>
+            <div class="alarm-card-header">
+              <div class="alarm-card-left">
+                <div class="alarm-icon locked-icon">⚠️</div>
+                <div><div class="alarm-name" style="color:#999">Rahu Kaal 凶時預警</div><div class="alarm-desc">連續打卡 21 天可解鎖</div></div>
+              </div>
+              <div class="toggle locked-toggle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-item">
+      <div class="ann-label">解鎖動畫時序</div>
+      <div class="ann-text">用戶完成第 7 天打卡 → App 內彈出解鎖提示通知 → 下次進入通知設定頁，卡片以淡入 + 橘色光暈動畫亮起，Toggle 自動切為開啟。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">頂部 Banner</div>
+      <div class="ann-text">「🎉 Abhijit 吉時提醒已解鎖！」Banner 僅在首次進入時顯示，用戶滑動消除後不再出現。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">「✨ 新解鎖」標籤</div>
+      <div class="ann-text">取代原本的 🔒 標籤，48 小時後自動消失，回到正常 Lv2 標籤樣式。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">發光動畫 CSS</div>
+      <div class="ann-text">橘色 box-shadow pulse，週期 1.5 秒。3 次循環後停止，不持續播放。</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCREEN 4 — 打卡日曆 -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="s4" class="screen">
+<div class="workspace">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="cal-header">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="cal-month">2026 年 3 月</div>
+              <div class="cal-streak">🔥 你已連續虔誠 12 天</div>
+            </div>
+            <div style="text-align:right;font-size:11px;opacity:0.9">
+              <div>本月完成</div>
+              <div style="font-size:18px;font-weight:800">12/18</div>
+            </div>
+          </div>
+        </div>
+        <div class="cal-days-header">
+          <div class="cal-day-name">日</div><div class="cal-day-name">一</div>
+          <div class="cal-day-name">二</div><div class="cal-day-name">三</div>
+          <div class="cal-day-name">四</div><div class="cal-day-name">五</div>
+          <div class="cal-day-name">六</div>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-cell"></div>
+          <div class="cal-cell"></div>
+          <div class="cal-cell"></div>
+          <div class="cal-cell"></div>
+          <div class="cal-cell"></div>
+          <div class="cal-cell"></div>
+          <div class="cal-cell done"><div class="date-num">1</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">2</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">3</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">4</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell festival"><div class="date-num" style="font-size:9px">5</div><div class="status-dot">🔶</div></div>
+          <div class="cal-cell done"><div class="date-num">6</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">7</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">8</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell partial"><div class="date-num">9</div><div class="status-dot">⭕</div></div>
+          <div class="cal-cell done"><div class="date-num">10</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">11</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">12</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">13</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">14</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">15</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">16</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell done"><div class="date-num">17</div><div class="status-dot">🪔</div></div>
+          <div class="cal-cell today" style="background:linear-gradient(135deg,#fff8ed,#fff3e0);border:2px solid #e07820"><div class="date-num" style="color:#e07820">18</div><div style="font-size:8px;color:#e07820">今</div></div>
+          <div class="cal-cell empty-day"><div class="date-num" style="color:#ccc">19</div></div>
+          <div class="cal-cell empty-day"><div class="date-num" style="color:#ccc">20</div></div>
+          <div class="cal-cell festival"><div class="date-num" style="font-size:9px">21</div><div class="status-dot">🔶</div></div>
+          <div class="cal-cell empty-day"><div class="date-num" style="color:#ccc">22</div></div>
+          <div class="cal-cell empty-day"><div class="date-num" style="color:#ccc">23</div></div>
+          <div class="cal-cell empty-day"><div class="date-num" style="color:#ccc">24</div></div>
+          <div class="cal-cell empty-day"><div class="date-num" style="color:#ccc">25</div></div>
+        </div>
+
+        <!-- Day detail -->
+        <div style="padding:0 10px 2px;display:flex;gap:8px;font-size:10px">
+          <span>🪔 完成</span><span style="color:#aaa">·</span>
+          <span>⭕ 部分</span><span style="color:#aaa">·</span>
+          <span>⚫ 未完成</span><span style="color:#aaa">·</span>
+          <span style="color:#c8860a">🔶 節慶</span>
+        </div>
+        <div class="cal-detail">
+          <div class="cal-detail-title">📅 3 月 15 日 詳細記錄</div>
+          <div class="cal-detail-row"><span>完成拜拜</span><span class="energy-badge">Hanuman 🙏</span></div>
+          <div class="cal-detail-row"><span>Raksha Energy</span><span class="energy-badge">+120 ×1.5</span></div>
+          <div class="cal-detail-row"><span>分享晨安祝福圖</span><span style="color:#25D366;font-size:11px">WhatsApp ✓</span></div>
+          <div class="cal-detail-row"><span>連續打卡</span><span style="font-weight:700;color:#c8860a">第 12 天</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-label"><strong>畫面④ — 打卡日曆（強化版）</strong>現有日曆疊加節慶標記 + 連續天數 + 日期詳情展開</div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-item">
+      <div class="ann-label">日期格狀態</div>
+      <div class="ann-text">🪔 完成（亮橘底）· ⭕ 部分完成 · ⚫ 未完成 · 🔶 節慶日（金框）· 今日用橘色邊框標示</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">節慶日資料來源</div>
+      <div class="ann-text">從 Panchang API 動態抓取，自動標記印度重要節慶，不需手動維護。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">日期格點擊行為</div>
+      <div class="ann-text">點擊任何已完成的日期格，底部展開當天詳情（拜哪個神、獲多少能量、是否分享、第幾天）。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">連續天數共用</div>
+      <div class="ann-text">頂部「🔥 你已連續虔誠 X 天」與油燈升級、通知解鎖使用同一計數器，只有一個 streak。</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCREEN 5 — 生活提醒通知樣式 -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="s5" class="screen">
+<div class="workspace">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-bar">
+          <div class="app-bar-title">今日生活提醒</div>
+          <div class="app-bar-sub">Jeevan Nudge · 2026 年 3 月 18 日</div>
+        </div>
+        <div style="padding:10px;">
+
+          <!-- A: Brahma Muhurat -->
+          <div style="font-size:10px;color:#c8860a;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">04:48 — 晨禱鬧鐘</div>
+          <div class="notif-card">
+            <div class="notif-deity">🙏</div>
+            <div class="notif-time">04:48</div>
+            <div class="notif-title">🌅 Brahma Muhurat 已到來</div>
+            <div class="notif-body">最神聖的祈禱時刻，今日守護神 Hanuman 在等待你。吉時完成拜拜能量 ×1.5</div>
+            <div class="notif-cta">
+              <button class="cta-btn">開始拜拜 🪔</button>
+              <button class="cta-btn outline">5 分鐘後</button>
+            </div>
+          </div>
+
+          <!-- B: 今日守護神 -->
+          <div style="font-size:10px;color:#c8860a;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:10px 0 6px">07:00 — 今日守護神建議</div>
+          <div class="notif-card" style="border-left-color:#4CAF50">
+            <div class="notif-deity">💪</div>
+            <div class="notif-time">07:00 · 週二 Hanuman 日</div>
+            <div class="notif-title">🙏 今日守護神：Hanuman</div>
+            <div class="notif-body">你的煩惱主題「健康平安」，今日星期正好是 Hanuman 的守護日。<br/>建議供奉：紅色食物、甜食。今日宜積極行動，避免懈怠。</div>
+          </div>
+
+          <!-- C: Abhijit -->
+          <div style="font-size:10px;color:#c8860a;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:10px 0 6px">11:38 — 吉時提醒（Lv2）</div>
+          <div class="notif-card" style="border-left-color:#FF9800">
+            <div class="notif-deity">⏰</div>
+            <div class="notif-time">11:38</div>
+            <div class="notif-title">✨ Abhijit Muhurat 黃金時刻</div>
+            <div class="notif-body">今日 11:48–12:36 是最吉利的時刻，適合簽約、開業、求職。先向 Ganesha 祈福 30 秒。</div>
+            <div class="notif-cta">
+              <button class="cta-btn">快速祈福 30 秒</button>
+            </div>
+          </div>
+
+          <!-- D: Rahu Kaal -->
+          <div style="font-size:10px;color:#e53935;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:10px 0 6px">14:45 — 凶時預警（Lv3）</div>
+          <div class="notif-card rahu">
+            <div class="notif-deity">🛡️</div>
+            <div class="notif-time">14:45</div>
+            <div class="notif-title">⚠️ Rahu Kaal 15 分鐘後開始</div>
+            <div class="notif-body">今日 Rahu Kaal 15:00–16:30，建議避開重要決策、簽約、出遠門。可進行冥想或靜心祈禱。</div>
+          </div>
+
+          <!-- E: Sandhya -->
+          <div style="font-size:10px;color:#7b1fa2;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:10px 0 6px">18:00 — 暮禱提醒（Lv3）</div>
+          <div class="notif-card sandhya">
+            <div class="notif-deity">🌆</div>
+            <div class="notif-time">18:00</div>
+            <div class="notif-title">🌆 Sandhya 暮禱時刻</div>
+            <div class="notif-body">太陽將要下山，傳統暮禱時刻。完成今日暮禱，並將暮安祝福圖分享給家人。</div>
+            <div class="notif-cta">
+              <button class="cta-btn" style="background:#7b1fa2">暮禱祈福</button>
+              <button class="cta-btn outline" style="color:#7b1fa2;border-color:#7b1fa2">分享暮安圖</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="phone-label"><strong>畫面⑤ — 生活提醒通知樣式</strong>五種通知類型，每種有不同顏色識別，按解鎖等級排列</div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-item">
+      <div class="ann-label">今日守護神推播邏輯</div>
+      <div class="ann-text">Direction B：今日星期 → 主神（週二=Hanuman）→ 與用戶煩惱主題對應神明比對 → 若匹配推今日主神，否則推用戶第一主題神明。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">通知顏色識別系統</div>
+      <div class="ann-text">橘色 = 吉時/晨禱 · 綠色 = 今日建議 · 黃橘 = Muhurat · 紅色 = Rahu Kaal 凶時 · 紫色 = Sandhya 暮禱</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">通知上限控制</div>
+      <div class="ann-text">北印度用戶 Lv4：普通日最多 5 則。南印度年輕用戶：建議上限 3 則/天（Phase 2 加入地區設定後控制）。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">Rahu Kaal 時間計算</div>
+      <div class="ann-text">Rahu Kaal 每天不同，需從 Panchang API 動態取得，提前 15 分鐘推播。</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCREEN 6 — 里程碑慶祝 -->
+<!-- ══════════════════════════════════════════════ -->
+<div id="s6" class="screen">
+<div class="workspace">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen" style="position:relative;">
+        <!-- Background calendar blurred -->
+        <div style="filter:blur(3px)">
+          <div class="cal-header"><div class="cal-month">2026 年 3 月</div></div>
+          <div style="padding:20px;background:#f5f0eb;height:400px"></div>
+        </div>
+        <!-- Milestone overlay -->
+        <div class="milestone-overlay">
+          <div class="milestone-stars">⭐⭐⭐</div>
+          <div class="milestone-diya">🪔</div>
+          <div class="milestone-title">連續虔誠 7 天！</div>
+          <div class="milestone-sub">你已從 Bhakta 晉升為<br/><strong style="color:#ffd700;font-size:14px">Sevak（服侍者）</strong><br/>神明感受到了你的虔誠</div>
+          <div class="milestone-new">
+            <div class="milestone-new-title">🎁 新功能已解鎖</div>
+            <div class="milestone-new-content">⏰ Abhijit Muhurat 吉時提醒</div>
+          </div>
+          <button class="milestone-share">📲 分享到 WhatsApp</button>
+          <button class="milestone-close">繼續我的修行旅程</button>
+        </div>
+      </div>
+    </div>
+    <div class="phone-label"><strong>畫面⑥ — 里程碑解鎖慶祝頁</strong>第 7/21/41/49 天達成時全屏顯示，強化儀式感</div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-item">
+      <div class="ann-label">觸發時機</div>
+      <div class="ann-text">用戶完成當天 Puja，streak 計數達到 7/21/41/49 天，立即全屏彈出慶祝頁。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">同時顯示解鎖內容</div>
+      <div class="ann-text">慶祝頁中間顯示「🎁 新功能已解鎖」區塊，讓用戶立刻知道升級獲得了什麼通知。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">WhatsApp 分享</div>
+      <div class="ann-text">分享內容為固定格式：「我在 BAHKATI 連續虔誠 7 天，晉升為 Sevak！🪔 [App 連結]」</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">動畫規格</div>
+      <div class="ann-text">Diya 圖示上下浮動（2 秒週期）。背景漸層從深紅到橘金。星星出現時有 scale-in 動畫。</div>
+    </div>
+    <div class="ann-item">
+      <div class="ann-label">各里程碑差異</div>
+      <div class="ann-text">7天→Lv2解鎖Abhijit提醒 · 21天→Lv3解鎖Rahu Kaal+Sandhya · 41天→Akhand Jyoti · 49天→Lv4解鎖Nakshatra</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['s1','s2','s3','s4','s5','s6'].indexOf(id);
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+}
+</script>
+</body>
+</html>
